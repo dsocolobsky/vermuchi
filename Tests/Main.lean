@@ -1,4 +1,5 @@
 import Chip8
+import Chip8.Encoding
 
 open Chip8
 
@@ -6,6 +7,13 @@ open Chip8
 private def check (description : String) (condition : Bool) : IO Unit := do
   unless condition do
     throw (IO.userError description)
+
+/-- Compare full decode results, including operands and the word carried by any error. -/
+private def decodeResultEquals (actual expected : Except DecodeError Instruction) : Bool :=
+  match actual, expected with
+  | .ok a, .ok b => decide (a = b)
+  | .error a, .error b => decide (a = b)
+  | _, _ => false
 
 /-- Check for the expected RAM byte. A bounds error counts as a failed check. -/
 private def byteIs (state : State) (address : Nat) (expected : UInt8) : Bool :=
@@ -74,13 +82,43 @@ def main : IO Unit := do
     (0x6FFF, .ok (.setByte 15 0xFF)),
     (0x735A, .ok (.addByte 3 0x5A)),
     (0xC40F, .ok (.randomMasked 4 0x0F)),
-    (0x5000, .error (.outsideImplementedSlice 0x5000)),
-    (0xFFFF, .error (.outsideImplementedSlice 0xFFFF))
+    (0x50F0, .ok (.skipEqualReg 0 15)),
+    (0x50F1, .error (.invalidOpcode 0x50F1)),
+    (0x8F00, .ok (.copyReg 15 0)),
+    (0x8121, .ok (.orReg 1 2)),
+    (0x8122, .ok (.andReg 1 2)),
+    (0x8123, .ok (.xorReg 1 2)),
+    (0x8124, .ok (.addReg 1 2)),
+    (0x8125, .ok (.subtractReg 1 2)),
+    (0x8F06, .ok (.shiftRight 15 0)),
+    (0x8127, .ok (.reverseSubtractReg 1 2)),
+    (0x80FE, .ok (.shiftLeft 0 15)),
+    (0x8128, .error (.invalidOpcode 0x8128)),
+    (0x812F, .error (.invalidOpcode 0x812F)),
+    (0x9F00, .ok (.skipNotEqualReg 15 0)),
+    (0x9F01, .error (.invalidOpcode 0x9F01)),
+    (0xD0F0, .error (.unsupportedZeroHeightDraw 0xD0F0)),
+    (0xD0F1, .ok (.draw 0 15 0)),
+    (0xDF0F, .ok (.draw 15 0 14)),
+    (0xEF9E, .ok (.skipKeyDown 15)),
+    (0xE0A1, .ok (.skipKeyUp 0)),
+    (0xEF9F, .error (.invalidOpcode 0xEF9F)),
+    (0xF007, .ok (.readDelayTimer 0)),
+    (0xF10A, .ok (.waitForKey 1)),
+    (0xF215, .ok (.setDelayTimer 2)),
+    (0xF318, .ok (.setSoundTimer 3)),
+    (0xF41E, .ok (.addToIndex 4)),
+    (0xF529, .ok (.selectGlyph 5)),
+    (0xF633, .ok (.storeBcd 6)),
+    (0xF755, .ok (.storeRegisters 7)),
+    (0xFF65, .ok (.loadRegisters 15)),
+    (0xFFFF, .error (.invalidOpcode 0xFFFF))
   ]
   for (word, expected) in cases do
-    let resultMatches := match decode word, expected with
-      | .ok actual, .ok wanted => decide (actual = wanted)
-      | .error actual, .error wanted => decide (actual = wanted)
-      | _, _ => false
-    check s!"Unexpected decode result for word {word.toNat} (decimal)" resultMatches
-  IO.println "CHIP-8 decoder tests passed"
+    check s!"Unexpected decode result for word {word.toNat} (decimal)"
+      (decodeResultEquals (decode word) expected)
+  for value in [0:65536] do
+    let word := UInt16.ofNat value
+    check s!"Decoder disagrees with encoding grammar at word {value} (decimal)"
+      (decodeResultEquals (decode word) (encodingGrammar word))
+  IO.println "CHIP-8 decoder tests passed for all 65,536 words"

@@ -27,18 +27,13 @@ This is the project progress record. Review the relevant specification and archi
 
 ## 2. Instruction representation and decoding
 
-- [ ] In progress. The `0NNN`, address-literal, and register-and-byte slices are implemented.
-- **Completed slice.** The pure `UInt16` decoder recognizes `00E0` and `00EE` as operand-free instructions and reports every other `0NNN` word as an unsupported native call. Higher words return the temporary `outsideImplementedSlice` error. Both errors carry the original word.
-- **Slice evidence.** Tests cover both instructions, nearby nonaliases, native-call boundaries, and words outside the slice. Lean checks the two exact decodes and the unsupported result for every word below `0x1000` other than the two exact opcodes. `lake build` and `lake test` pass.
-- **Address-literal slice.** Decode `1NNN`, `2NNN`, `ANNN`, and `BNNN` with an `Address` operand. Tests cover each family and both literal endpoints. Lean checks that every `1NNN` word produces a jump with exactly the low 12 bits as its target.
-- **Register-and-byte slice.** Decode `3XNN`, `4XNN`, `6XNN`, `7XNN`, and `CXNN` with a `Reg` and a `UInt8`. Tests cover each family and both operand endpoints. Lean checks that every `6XNN` word decodes with the specified register nibble and low byte. `lake build` and `lake test` pass.
+- [x] Implemented and ready for review.
 - **Objective.** Decode the specified 16-bit instruction set independently of machine state.
-- **Dependencies.** 1 for bounded operand types.
-- **Definitions and modules.** `Chip8.Instruction.Instruction`, immediate fields, `Chip8.Decode.decode`, and `DecodeError`. Split format families into reviewable slices if needed.
-- **Tests.** Table examples per family, boundary operands, malformed suffixes, native calls, and `DXY0`. Add an exhaustive check over all 65,536 words against an independent encoding grammar when complete.
-- **Verification.** Prove representative encoding and rejection lemmas, then establish soundness and completeness against a stated instruction grammar. Add round trips only if an encoder earns its place.
-- **Lean concepts.** Inductive types, constructor patterns, bit extraction, finite case splits, and decision procedures.
-- **Completion.** All rows of the instruction table decode, unsupported forms have explicit errors, and tests and grammar theorems cover the stated scope.
+- **Definitions and modules.** `Chip8.Instruction` defines the baseline constructors, bounded operands, and typed decode errors. `Chip8.Decode.decode` handles every row of the specification. Native calls and zero-height draws have distinct unsupported errors. Unmatched encodings return `invalidOpcode`. All errors preserve the raw word.
+- **Tests.** Table cases cover every supported form, operand endpoints, malformed suffixes, native calls, and `DXY0`. The test driver compares full executable results against `Chip8.Encoding.encodingGrammar` for all 65,536 words.
+- **Verification.** Lean checks representative decoding and rejection theorems, including the actual sprite row count. `decode_eq_encodingGrammar` proves soundness and completeness by showing equality with the independently expressed bit-mask grammar for every input, including operands and error payloads.
+- **Lean concepts.** Inductive types, bounded fields, constructor patterns, bit extraction, and finite case splits.
+- **Completion.** `lake build` and `lake test` pass. Instruction execution and ROM conformance are later milestones.
 
 ## 3. Register and arithmetic instructions
 

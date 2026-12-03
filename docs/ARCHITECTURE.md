@@ -43,7 +43,9 @@ Milestone 1 uses bounded register operands directly in the register accessors. C
 
 ## Verification workflow
 
-The decoder uses the quotient and remainder of the raw word divided by 4096 to get the high nibble and the low 12 bits. Within `0NNN`, exact comparisons distinguish the two operand-free instructions from native calls. The address-literal instructions use the low 12 bits as an `Address`. The `XNN` formats use bits 8–11 as a `Reg` and the low byte as a `UInt8`. During milestone 2, unimplemented families return `outsideImplementedSlice`.
+The decoder uses the quotient and remainder of the raw word divided by 4096 to get the high nibble and the low 12 bits. Address-literal instructions carry an `Address`. Register operands use `Reg`, and immediate bytes use `UInt8`. Shifts carry X as the destination and Y as the VIP source. A draw carries a `SpriteHeight` in `Fin 15`, where the index is one less than the row count. Decode errors preserve the raw word and distinguish native calls, zero-height draws, and invalid encodings.
+
+`Chip8.Encoding` expresses the baseline instruction table as bit-mask patterns. Lean proves that `decode` and the grammar agree for every word, including all operands and error payloads. The test driver also compares their executable results for all 65,536 words.
 
 Define behavior and invariants, implement a coherent group, test it, prove its observable properties, and review that group before adding the next. Bounded indices and vector dimensions are guarantees from types. Read-after-write, stack capacity preservation, and flag behavior are examples of theorem obligations. Executable tests cover boundary cases, traces, and external ROMs. Host timing, key mapping, and generator behavior require assumptions or separate integration checks. Dialect conformance requires comparing both the documented rules and external test results. Every claim should identify the evidence it relies on.
 
