@@ -64,7 +64,17 @@ def main : IO Unit := do
     (0x00E1, .error (.unsupportedNativeCall 0x00E1)),
     (0x01E0, .error (.unsupportedNativeCall 0x01E0)),
     (0x0FFF, .error (.unsupportedNativeCall 0x0FFF)),
-    (0x1000, .error (.outsideImplementedSlice 0x1000)),
+    (0x1000, .ok (.jump 0x000)),
+    (0x1FFF, .ok (.jump 0xFFF)),
+    (0x2123, .ok (.call 0x123)),
+    (0xAABC, .ok (.setIndex 0xABC)),
+    (0xBFFF, .ok (.jumpWithV0 0xFFF)),
+    (0x3000, .ok (.skipEqualByte 0 0)),
+    (0x4F12, .ok (.skipNotEqualByte 15 0x12)),
+    (0x6FFF, .ok (.setByte 15 0xFF)),
+    (0x735A, .ok (.addByte 3 0x5A)),
+    (0xC40F, .ok (.randomMasked 4 0x0F)),
+    (0x5000, .error (.outsideImplementedSlice 0x5000)),
     (0xFFFF, .error (.outsideImplementedSlice 0xFFFF))
   ]
   for (word, expected) in cases do
@@ -73,4 +83,4 @@ def main : IO Unit := do
       | .error actual, .error wanted => decide (actual = wanted)
       | _, _ => false
     check s!"Unexpected decode result for word {word.toNat} (decimal)" resultMatches
-  IO.println "CHIP-8 0NNN decoder tests passed"
+  IO.println "CHIP-8 decoder tests passed"

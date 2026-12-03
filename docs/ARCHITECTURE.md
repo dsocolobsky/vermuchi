@@ -43,7 +43,7 @@ Milestone 1 uses bounded register operands directly in the register accessors. C
 
 ## Verification workflow
 
-The first decoder slice handles `0NNN` using exact `UInt16` comparisons for `00E0` and `00EE`, followed by a numeric range check for native calls. Its two instruction constructors carry no operands. During milestone 2, the decoder reports unimplemented families with `outsideImplementedSlice`; later slices will classify those words against the encoding table.
+The decoder uses the quotient and remainder of the raw word divided by 4096 to get the high nibble and the low 12 bits. Within `0NNN`, exact comparisons distinguish the two operand-free instructions from native calls. The address-literal instructions use the low 12 bits as an `Address`. The `XNN` formats use bits 8–11 as a `Reg` and the low byte as a `UInt8`. During milestone 2, unimplemented families return `outsideImplementedSlice`.
 
 Define behavior and invariants, implement a coherent group, test it, prove its observable properties, and review that group before adding the next. Bounded indices and vector dimensions are guarantees from types. Read-after-write, stack capacity preservation, and flag behavior are examples of theorem obligations. Executable tests cover boundary cases, traces, and external ROMs. Host timing, key mapping, and generator behavior require assumptions or separate integration checks. Dialect conformance requires comparing both the documented rules and external test results. Every claim should identify the evidence it relies on.
 

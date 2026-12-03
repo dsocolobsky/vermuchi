@@ -71,6 +71,7 @@ theorem readReg_writeReg_same (state : State) (reg : Reg) (value : UInt8) :
 theorem readReg_writeReg_other (state : State) (written read : Reg) (value : UInt8)
     (distinct : written ≠ read) :
     (state.writeReg written value).readReg read = state.readReg read := by
+  -- The vector lemma compares numeric positions. Equal positions would give equal Fin indices.
   apply Vector.getElem_set_ne written.isLt read.isLt
   intro samePosition
   exact distinct (Fin.ext samePosition)
@@ -104,6 +105,7 @@ theorem readByte_writeByte_other (state next : State) (writtenAddress readAddres
     (value : UInt8) (written : state.writeByte writtenAddress value = .ok next)
     (distinct : writtenAddress ≠ readAddress) :
     next.readByte readAddress = state.readByte readAddress := by
+  -- A successful write fixes the new state. The separate read check can still fail.
   by_cases writeBound : writtenAddress < 4096
   · simp [writeByte, writeBound] at written
     subst next

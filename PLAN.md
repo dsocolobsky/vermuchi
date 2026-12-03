@@ -15,7 +15,7 @@ This is the project progress record. Review the relevant specification and archi
 
 ## 1. Machine representation and basic invariants
 
-- [x] Implemented and ready for review. Milestone 2 is pending review of this representation.
+- [x] Implemented. Continued to milestone 2 at the user's direction.
 - **Objective.** Define reset state, bounded operands, and the first pure access functions. Add the font as part of reset.
 - **Dependencies.** 0.
 - **Definitions and modules.** `Chip8.State` with `State`, `Reg`, `Address`, `reset`, register reads and writes, and checked byte reads and writes. Reset initializes the index register, PC, stack, timers, framebuffer, and keypad as well.
@@ -27,9 +27,11 @@ This is the project progress record. Review the relevant specification and archi
 
 ## 2. Instruction representation and decoding
 
-- [ ] In progress. The first slice is ready for review.
+- [ ] In progress. The `0NNN`, address-literal, and register-and-byte slices are implemented.
 - **Completed slice.** The pure `UInt16` decoder recognizes `00E0` and `00EE` as operand-free instructions and reports every other `0NNN` word as an unsupported native call. Higher words return the temporary `outsideImplementedSlice` error. Both errors carry the original word.
 - **Slice evidence.** Tests cover both instructions, nearby nonaliases, native-call boundaries, and words outside the slice. Lean checks the two exact decodes and the unsupported result for every word below `0x1000` other than the two exact opcodes. `lake build` and `lake test` pass.
+- **Address-literal slice.** Decode `1NNN`, `2NNN`, `ANNN`, and `BNNN` with an `Address` operand. Tests cover each family and both literal endpoints. Lean checks that every `1NNN` word produces a jump with exactly the low 12 bits as its target.
+- **Register-and-byte slice.** Decode `3XNN`, `4XNN`, `6XNN`, `7XNN`, and `CXNN` with a `Reg` and a `UInt8`. Tests cover each family and both operand endpoints. Lean checks that every `6XNN` word decodes with the specified register nibble and low byte. `lake build` and `lake test` pass.
 - **Objective.** Decode the specified 16-bit instruction set independently of machine state.
 - **Dependencies.** 1 for bounded operand types.
 - **Definitions and modules.** `Chip8.Instruction.Instruction`, immediate fields, `Chip8.Decode.decode`, and `DecodeError`. Split format families into reviewable slices if needed.
