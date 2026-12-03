@@ -17,7 +17,7 @@ loadRom : ByteArray → Except RomError State
 
 A single step could also take a batch of key, timer, vblank, and random inputs. That compact call would need an ordering convention for each batch and becomes awkward when the CPU is blocked. Individual events make replay order explicit. A seed in machine state would make the machine self-contained but bind the semantics to a PRNG implementation. An optional byte on CPU attempts keeps `CXNN` easy to test and allows a future driver to request a byte only for that instruction. Settle how the driver obtains that request at the input milestone without duplicating decode logic.
 
-## Proposed representations
+## Machine representations
 
 | Domain | Starting representation | Rationale |
 | --- | --- | --- |
@@ -31,6 +31,8 @@ A single step could also take a batch of key, timer, vblank, and random inputs. 
 `UInt8` and `UInt16` express familiar machine operations and use native-width arithmetic. Proofs about mathematical sums and flags usually need conversions or lemmas because native results wrap. `BitVec n` makes widths, slices, and bit equations more uniform and offers proof automation for fixed-width expressions. It is worth comparing in decoder proofs if conversions dominate, while considering executable cost and how readable the resulting lemmas are. `Fin n` suits indexing and checked construction. For addresses, compute offsets in `Nat` because modular `Fin` arithmetic could hide an out-of-range target. Natural-number subtraction saturates, so underflow proofs should use widened byte arithmetic or an explicit modulo formula.
 
 Plain `Array` gives flexible storage and familiar checked lookup. It would move the size invariant into the constructors and preservation theorems. A `Vector` uses an underlying array with a size witness, so fixed-size access and updates carry more local proof obligations but give clients the size guarantee. Both can benefit from Lean's array updates when storage is uniquely owned. `ByteArray` is a natural compact container at the ROM boundary and remains a candidate for RAM if profiling warrants it. Keep display pixels unpacked until a working frontend gives a reason to pack rows into words. Measure before changing any representation for speed.
+
+Milestone 1 uses bounded register operands directly in the register accessors. Checked byte access takes a `Nat` address and uses the successful bounds test as the vector indexing proof. An invalid address returns `MemoryError.addressOutOfRange` with the original number. Reset builds RAM by concatenating zero padding, the 80-byte VIP font, and trailing zero padding.
 
 ## Module boundaries
 
@@ -49,7 +51,7 @@ For execution proofs, use observable inputs and outputs. A carry theorem should 
 
 ## Open decisions for review
 
-1. Try representative `Vector` updates in milestone 1. Decide whether library lemmas make vector-based access easier to explain than private array-backed storage with size theorems. Also compare one decoder lemma using `UInt16` with `BitVec 16` in milestone 2 if it needs many conversions.
+1. Review the milestone 1 choice of `Fin` and `Vector`. The same-index proof applies `Vector.getElem_set_self` directly. The distinct-index proof uses `Fin.ext` to connect equality of numeric positions with equality of register operands before applying the vector update law. Compare a decoder lemma using `UInt16` with `BitVec 16` in milestone 2 if conversions dominate.
 2. Review the checked PC and memory boundary rules, the low-nibble key lookup, and the edge policy for held keys against the intended ROM corpus. The current rules are explicit so tests and proofs can be written against them once agreed.
 3. Choose how a CPU attempt requests a random byte and how traces expose pending transitions. Preserve deterministic replay and source bytes only for committed `CXNN` executions.
 4. Defer a quirk configuration until compatibility tests identify a second supported dialect. Prefer named, coherent profiles if that happens. Independent switches would increase the number of combinations to test and prove.

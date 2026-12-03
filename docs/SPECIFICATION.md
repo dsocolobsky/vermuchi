@@ -11,7 +11,7 @@ The baseline is base CHIP-8 with COSMAC VIP instruction quirks. This document de
 - `PC` starts at `0x200`. Fetch reads two consecutive bytes, high byte first. Odd addresses are allowed. A sequential instruction advances by two bytes. A taken skip advances by four, without fetching the skipped instruction. Jumps and returns supply the next `PC` directly. Reject any committed next `PC` outside RAM. `PC = 0xFFF` is in RAM but the next fetch fails because its second byte is missing.
 - Calls push `PC + 2` and jump, and returns pop the most recent saved address. The stack starts empty and has room for 12 entries. Reject a call with a full stack or an out-of-range return address and reject a return from an empty stack. [VIP instruction analysis and compatibility notes](https://github.com/chip-8/extensions#chip-8)
 
-Use the original VIP glyph shapes, expanded into one independent five-byte entry per digit in increasing order. Each glyph is four pixels wide, with its rows stored top to bottom in the high nibble of each byte. The VIP compressed overlapping glyphs in ROM and used a lookup table. [VIP character set and original glyph data](https://laurencescotford.net/2020/07/19/chip-8-on-the-cosmac-vip-the-character-set/)
+Use the original VIP glyph shapes, expanded into one independent five-byte entry per digit in increasing order. For example, the VIP digit `1` uses rows `60 20 20 20 70` in hexadecimal. Each glyph is four pixels wide, with its rows stored top to bottom in the high nibble of each byte. The VIP compressed overlapping glyphs in ROM and used a lookup table. [VIP character set and original glyph data](https://laurencescotford.net/2020/07/19/chip-8-on-the-cosmac-vip-the-character-set/)
 
 ## Encoding and instruction behavior
 

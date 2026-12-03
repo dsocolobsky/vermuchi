@@ -15,14 +15,14 @@ This is the project progress record. Review the relevant specification and archi
 
 ## 1. Machine representation and basic invariants
 
-- [ ] Pending review of milestone 0.
+- [x] Implemented and ready for review. Milestone 2 is pending review of this representation.
 - **Objective.** Define reset state, bounded operands, and the first pure access functions. Add the font as part of reset.
 - **Dependencies.** 0.
-- **Definitions and modules.** `Chip8.State` with `State`, `Reg`, `Address`, `reset`, register reads and writes, and checked byte reads and writes. Add constants and state fields as needed.
-- **Tests.** Inspect reset fields and representative glyph bytes. Check first and last valid addresses, out-of-range addresses, and preservation of a neighboring register after a write.
-- **Verification.** Record the type guarantees for register indices and dimensions. Prove read-after-write at the same register and preservation at a different register. Prove the corresponding RAM facts for successful writes if they fit the review slice.
+- **Definitions and modules.** `Chip8.State` with `State`, `Reg`, `Address`, `reset`, register reads and writes, and checked byte reads and writes. Reset initializes the index register, PC, stack, timers, framebuffer, and keypad as well.
+- **Tests.** Passing executable checks cover reset fields, representative VIP glyph rows and adjacent zero bytes, reads and writes at both RAM endpoints, rejection of the first invalid address, and preservation of a neighboring register.
+- **Verification.** Types enforce register and address bounds and fixed vector dimensions. Lean checks same-index read-after-write and distinct-index preservation for registers and successful RAM writes.
 - **Lean concepts.** Structures, `Fin`, `Vector`, `Except`, structure update syntax, and equality rewriting.
-- **Completion.** Reset and access behavior pass executable tests, initial lemmas compile, and the representation is reviewed before adding opcode behavior.
+- **Completion.** `lake build` and `lake test` pass. Keep `Fin` and `Vector` for review based on the direct vector lemma proofs. Stack capacity, memory spans, and opcode behavior are later milestones.
 - **Optional exercise.** Prove that writing one register preserves the value read at a distinct index. Start by unfolding the register accessors and looking for a library lemma about reading a vector after an update.
 
 ## 2. Instruction representation and decoding
