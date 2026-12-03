@@ -27,7 +27,9 @@ This is the project progress record. Review the relevant specification and archi
 
 ## 2. Instruction representation and decoding
 
-- [ ] Pending.
+- [ ] In progress. The first slice is ready for review.
+- **Completed slice.** The pure `UInt16` decoder recognizes `00E0` and `00EE` as operand-free instructions and reports every other `0NNN` word as an unsupported native call. Higher words return the temporary `outsideImplementedSlice` error. Both errors carry the original word.
+- **Slice evidence.** Tests cover both instructions, nearby nonaliases, native-call boundaries, and words outside the slice. Lean checks the two exact decodes and the unsupported result for every word below `0x1000` other than the two exact opcodes. `lake build` and `lake test` pass.
 - **Objective.** Decode the specified 16-bit instruction set independently of machine state.
 - **Dependencies.** 1 for bounded operand types.
 - **Definitions and modules.** `Chip8.Instruction.Instruction`, immediate fields, `Chip8.Decode.decode`, and `DecodeError`. Split format families into reviewable slices if needed.
